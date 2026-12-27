@@ -25,13 +25,20 @@ const sample = () => ({
     { id: 'd2', text: '子どもも大人もいっしょに習える、書道の教室をやってみたい', help: '', name: 'すみれ', c: 2 },
     { id: 'd3', text: '知り合いを10人ふやして、このまちをもっと好きになりたい', help: 'おすすめの場所を教えてほしい', name: '', c: 5 }],
   photos: [{ id: 'p1', art: 'bags', text: '集めたゴミ袋が3つ。その横で、トングを持った3人が並んでいる絵' }, { id: 'p2', art: 'tea', text: '丸いテーブルに、湯気の立つお茶が4つとおせんべいがある絵' }],
-  cheers: {}, big: false, draft: {}
+  cheers: {}, big: false, draft: {}, janChecked: true
 });
-let S = sample();
+let S = sample(), restored = false;
 try {
   const j = JSON.parse(localStorage.getItem(KEY));
   // 会を1つしか持てなかった最初の版の内容を、そのまま引きつぐ
   if (j && j.ev && !j.evs) { j.evs = [{ id: 'e1', ...j.ev, rsvp: j.rsvp || null, guests: j.guests || [] }]; delete j.ev; delete j.rsvp; delete j.guests; }
+  // 最初の版で「次の回」を作り、見本の1月10日の会が上書きされた端末にだけ、1回かぎり戻す
+  if (j && j.evs?.length && !j.janChecked) {
+    j.janChecked = true;
+    const jan = { ...sample().evs[0], id: 'jan10', date: '2027-01-10' }; delete jan.auto;
+    const kept = j.evs.some(e => e.auto || e.date.startsWith('2027-01') || e.guests.some(g => /^g[123]$/.test(g.id)));
+    if (!kept && at(jan.date, jan.end) > new Date()) { j.evs.push(jan); restored = true; }
+  }
   if (j && j.evs?.length) S = Object.assign(sample(), j);
 } catch {}
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); return true; } catch { return false; } }
@@ -203,6 +210,7 @@ function route(first) {
 }
 addEventListener('hashchange', route);
 draw(); route(true);
+if (restored) { save(); say('消えていた1月10日の会を戻しました'); }
 
 // ---- PWA ----
 if (window.top === window && 'serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
