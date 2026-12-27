@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>夢拾いアプリ 試作版</title>
+<meta name="claude:search" content="ゴミ拾いの集まり「夢拾い」のスマホ向けアプリの試作版。次回の案内を見て参加を伝え、夢カードを書いて応援し合い、写真を説明つきで残せる。世話役は案内の編集、人数の集計、LINE用の文面づくりができる。朝の空と、トングで星を拾う絵の、下タブ型のアプリ。">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="ゴミ拾いをきっかけに、夢を気軽に話せる仲間と出会う「夢拾い」のアプリ（試作版）">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#a9ddea">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="夢拾い">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <p class="brand">夢拾い</p>
+  <button id="big" type="button" aria-pressed="false">文字を大きく</button>
+</header>
+<p class="trial">試作版です。入っている内容は見本で、書いたことはこのスマホの中だけに残ります。</p>
+
+<main>
+<section id="v-next" aria-labelledby="h-next">
+  <svg class="hero" viewBox="0 0 560 270" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a9ddea"/><stop offset="1" stop-color="#fdf0c4"/></linearGradient>
+      <linearGradient id="arm" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#eef4f6"/><stop offset="1" stop-color="#8ba4af"/></linearGradient>
+    </defs>
+    <path fill="url(#sky)" d="M0 0h560v270H0z"/>
+    <circle cx="106" cy="118" r="40" fill="#fff6d6"/>
+    <path fill="#fff" d="M30 66q4-20 25-17 11-20 32-8 21-5 22 13 17 0 17 12zM330 48q3-14 19-12 9-15 25-6 16-3 17 10 12 0 12 8z"/>
+    <path fill="#b7d9cf" d="M0 176q80-46 170-20t180-16 210 14v80H0z"/>
+    <g>
+      <path fill="#f4b79c" d="M18 148h66v62H18z"/><path fill="#c9604a" d="M10 150l41-30 41 30z"/><path fill="#fff3d0" d="M32 164h14v16H32zM56 164h14v16H56z"/>
+      <path fill="#fbe3a6" d="M92 130h58v80H92z"/><path fill="#e6c679" d="M136 130h14v80h-14z"/><path fill="#5b98a8" d="M88 124h66v9H88zM102 146h12v14h-12zM120 146h12v14h-12zM102 172h12v14h-12zM120 172h12v14h-12z"/>
+      <path fill="#fff" d="M418 156h84v54h-84z"/><path fill="#d8432b" d="M412 156h96l-8 18h-80z"/><path fill="#fff" d="M432 156h16l-2 18h-14zM468 156h16l3 18h-16z"/><path fill="#8cc3cf" d="M428 182h34v28h-34z"/><path fill="#a66b45" d="M472 182h20v28h-20z"/>
+      <path fill="#6b4a35" d="M534 160h7v50h-7z"/><circle cx="538" cy="146" r="27" fill="#5fa377"/><path fill="#7dbb8f" d="M516 141a24 24 0 0 1 32-18 27 27 0 0 0-32 18z"/>
+    </g>
+    <path fill="#e8dcc6" d="M0 206h560v64H0z"/><path fill="#d3c4a8" d="M0 206h560v6H0z"/>
+    <path fill="none" stroke="#d3c4a8" stroke-width="2" d="M80 212l-34 58M210 212l-16 58M345 212l14 58M470 212l32 58"/>
+    <ellipse cx="262" cy="247" rx="48" ry="7" fill="#b9a888"/>
+    <circle cx="262" cy="196" r="66" fill="#fff3b8" opacity=".55"/>
+    <path fill="#ffc928" stroke="#ffc928" stroke-width="10" stroke-linejoin="round" d="M262 154l13 27 30 4-22 21 6 30-27-15-27 15 6-30-22-21 30-4z"/>
+    <path fill="#eda611" d="M262 221l27 15-6-30 22-21c-3 24-20 34-43 36z"/>
+    <circle cx="253" cy="195" r="3.6" fill="#46310a"/><circle cx="273" cy="195" r="3.6" fill="#46310a"/><path fill="none" stroke="#46310a" stroke-width="3" stroke-linecap="round" d="M256 204q7 7 14 0"/>
+    <path fill="none" stroke="#7e97a3" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" d="M306 214l26-40L446-14"/>
+    <path fill="none" stroke="url(#arm)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" d="M222 172l40-50L426-22"/>
+    <path fill="none" stroke="#d8432b" stroke-width="13" stroke-linecap="round" d="M222 172l12-15M306 214l10-15"/>
+  </svg>
+  <div class="ticket">
+    <h1 id="h-next" tabindex="-1">つぎの夢拾い</h1>
+    <p id="when" class="when"></p>
+    <dl id="facts"></dl>
+  </div>
+  <div id="rsvp">
+    <h2 id="q">来られそうですか？</h2>
+    <div class="ans" role="group" aria-labelledby="q">
+      <button type="button" data-a="go">行くよ</button>
+      <button type="button" data-a="maybe">たぶん</button>
+      <button type="button" data-a="no">今回は休む</button>
+    </div>
+    <div id="more" hidden>
+      <div class="row"><span id="nl">いっしょに来る人数（自分も入れて）</span>
+        <div class="step" role="group" aria-labelledby="nl"><button type="button" id="minus" aria-label="1人へらす">−</button><output id="num" aria-live="polite">1人</output><button type="button" id="plus" aria-label="1人ふやす">＋</button></div></div>
+      <label class="check"><input type="checkbox" id="tea"> 終わったあとのお茶も行く</label>
+    </div>
+    <p id="count" class="count"></p>
+    <p class="soft">返事をしなくても、当日ふらっと来て大丈夫です。途中から来ても、途中で帰ってもかまいません。</p>
+  </div>
+  <details id="install" hidden>
+    <summary>ホーム画面に追加する</summary>
+    <button type="button" id="addapp" class="main" hidden>追加する</button>
+    <p><b>iPhone：</b>Safariの共有ボタンから「ホーム画面に追加」を選びます。</p>
+    <p><b>Android：</b>Chromeのメニューから「ホーム画面に追加」または「アプリをインストール」を選びます。</p>
+  </details>
+</section>
+
+<section id="v-dream" aria-labelledby="h-dream" hidden>
+  <h1 id="h-dream" tabindex="-1">夢カード</h1>
+  <p>「ちょっとやってみたい」くらいで大丈夫。読んだ人は、応援を送れます。</p>
+  <div class="seed"><h2>話のたね</h2><p id="seed" aria-live="polite"></p><button type="button" id="reseed">ほかのたね</button></div>
+  <details id="dbox">
+    <summary>夢カードを書く</summary>
+    <form id="df">
+      <label for="d-text">やってみたいこと</label><textarea id="d-text" maxlength="80" rows="2" required></textarea>
+      <label for="d-help">知りたいこと、手伝ってほしいこと（なくてもOK）</label><input id="d-help" maxlength="60">
+      <label for="d-name">呼び名（なくてもOK）</label><input id="d-name" maxlength="20" autocomplete="nickname">
+      <button class="main">カードを貼る</button>
+    </form>
+  </details>
+  <ul id="dreams" class="cards"></ul>
+</section>
+
+<section id="v-album" aria-labelledby="h-album" hidden>
+  <h1 id="h-album" tabindex="-1">アルバム</h1>
+  <p>写真には、何が写っているかを一言そえます。目の見えない人にも、声で届きます。</p>
+  <details id="pbox">
+    <summary>写真を追加する</summary>
+    <form id="pf">
+      <label for="p-file">写真</label><input id="p-file" type="file" accept="image/*" required>
+      <label for="p-text">何が写っていますか</label><input id="p-text" maxlength="80" placeholder="例：公園の入口で、みんなで手を振っている" required>
+      <label class="check"><input type="checkbox" id="p-ok" required> 写っている人に「載せていい？」と聞きました（お子さんは保護者の方に）</label>
+      <button class="main">アルバムに入れる</button>
+    </form>
+  </details>
+  <ul id="photos" class="photos"></ul>
+</section>
+
+<section id="v-host" aria-labelledby="h-host" hidden>
+  <h1 id="h-host" tabindex="-1">世話役のページ</h1>
+  <p>案内づくりと人数の確認をする画面です。試作版では、だれでも開けます。</p>
+  <div class="tally"><h2>つぎの回の人数</h2><dl id="tally"></dl></div>
+  <h2>代わりに人数を入れる</h2>
+  <p class="soft">電話や口伝えで返事をくれた人の分です。</p>
+  <form id="gf" class="inline">
+    <div><label for="g-name">名前やメモ</label><input id="g-name" maxlength="20" required></div>
+    <div class="n"><label for="g-n">人数</label><input id="g-n" type="number" inputmode="numeric" min="1" max="50" value="1" required></div>
+    <button>入れる</button>
+  </form>
+  <ul id="guests" class="guests"></ul>
+  <h2>LINEで案内を送る</h2>
+  <textarea id="line" readonly rows="9" aria-label="LINE用の案内文"></textarea>
+  <div class="btns"><button type="button" id="copy">文面をコピー</button><a id="share" class="btn" target="_blank" rel="noopener">LINEで送る</a></div>
+  <details id="ebox">
+    <summary>案内を直す</summary>
+    <form id="ef">
+      <label for="e-date">日にち</label><input id="e-date" type="date" required>
+      <div class="two"><div><label for="e-start">はじまり</label><input id="e-start" type="time" required></div><div><label for="e-end">おわり</label><input id="e-end" type="time" required></div></div>
+      <label for="e-place">集合場所</label><input id="e-place" maxlength="60" required>
+      <label for="e-bring">持ち物</label><input id="e-bring" maxlength="80">
+      <label for="e-after">終わったあと</label><input id="e-after" maxlength="80">
+      <button class="main">この内容にする</button>
+    </form>
+  </details>
+  <div class="btns"><button type="button" id="newev">次の回をつくる</button><button type="button" id="reset">見本に戻す</button></div>
+</section>
+</main>
+
+<nav aria-label="メニュー">
+  <a href="#next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14v14H5zM5 10.500h14M9 3.500v4M15 3.500v4"/></svg>つぎ</a>
+  <a href="#dream"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.500l2.6 5.4 5.9.8-4.3 4.1 1 5.900L12 16.900l-5.2 2.8 1-5.900L3.5 9.700l5.9-.8z"/></svg>夢カード</a>
+  <a href="#album"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 5h17v14h-17zM4 17l5-5 4 4 2.5-2.500L20 18M15.5 9.500h.01"/></svg>アルバム</a>
+  <a href="#host"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v16H7zM10 8.500h4M10 12h4M10 15.500h2"/></svg>世話役</a>
+</nav>
+
+<p id="toast" role="status" aria-live="polite"></p>
+<dialog id="ask" aria-labelledby="ask-t"><p id="ask-t"></p><div class="btns"><button type="button" id="ask-no">やめる</button><button type="button" id="ask-yes" class="main">はい</button></div></dialog>
+<script src="app.js"></script>
+</body>
+</html>
