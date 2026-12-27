@@ -17,9 +17,9 @@ function secondSunday(after) {
   }
 }
 const sample = () => ({
-  ev: { auto: true, date: secondSunday(new Date()), start: '09:30', end: '10:30', place: '駅前ひろば、時計の下', bring: '飲みもの、軍手。トングと袋は貸します', after: '近くでお茶（来られる人だけ）' },
-  rsvp: null,
-  guests: [{ id: 'g1', name: 'さくらさん親子', n: 3 }, { id: 'g2', name: '商店街のけんさん', n: 1 }, { id: 'g3', name: '電話でお返事の方', n: 2 }],
+  // 会は何回分でも持てる。返事(rsvp)と人数(guests)は会ごとに残す
+  evs: [{ id: 'e1', auto: true, date: secondSunday(new Date()), start: '09:30', end: '10:30', place: '駅前ひろば、時計の下', bring: '飲みもの、軍手。トングと袋は貸します', after: '近くでお茶（来られる人だけ）', rsvp: null,
+    guests: [{ id: 'g1', name: 'さくらさん親子', n: 3 }, { id: 'g2', name: '商店街のけんさん', n: 1 }, { id: 'g3', name: '電話でお返事の方', n: 2 }] }],
   dreams: [
     { id: 'd1', text: '小さなカフェを開いて、朝の散歩の人に寄ってもらいたい', help: '試し焼きのお菓子の感想がほしい', name: 'みなと', c: 4 },
     { id: 'd2', text: '子どもも大人もいっしょに習える、書道の教室をやってみたい', help: '', name: 'すみれ', c: 2 },
@@ -28,9 +28,19 @@ const sample = () => ({
   cheers: {}, big: false, draft: {}
 });
 let S = sample();
-try { const j = JSON.parse(localStorage.getItem(KEY)); if (j && j.ev) S = Object.assign(sample(), j); } catch {}
+try {
+  const j = JSON.parse(localStorage.getItem(KEY));
+  // 会を1つしか持てなかった最初の版の内容を、そのまま引きつぐ
+  if (j && j.ev && !j.evs) { j.evs = [{ id: 'e1', ...j.ev, rsvp: j.rsvp || null, guests: j.guests || [] }]; delete j.ev; delete j.rsvp; delete j.guests; }
+  if (j && j.evs?.length) S = Object.assign(sample(), j);
+} catch {}
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); return true; } catch { return false; } }
-if (S.ev.auto && at(S.ev.date, S.ev.end) < new Date()) { S.ev.date = secondSunday(new Date()); S.rsvp = null; }
+const over = e => at(e.date, e.end) < new Date();
+if (S.evs.length === 1 && S.evs[0].auto && over(S.evs[0])) { S.evs[0].date = secondSunday(new Date()); S.evs[0].rsvp = null; }
+const sorted = () => S.evs.sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start));
+const nearest = () => sorted().find(e => !over(e)) || S.evs[S.evs.length - 1];
+let cur = nearest().id;                       // いま表示している会
+const E = () => S.evs.find(e => e.id === cur) || nearest();
 
 // ---- 道具 ----
 function el(tag, props = {}, ...kids) { const e = document.createElement(tag); for (const k in props) k.includes('-') ? e.setAttribute(k, props[k]) : e[k] = props[k]; e.append(...kids); return e; }
@@ -41,21 +51,33 @@ $('ask-yes').onclick = () => { $('ask').close(); yes(); };
 const clock = t => { const [h, m] = t.split(':').map(Number); return m ? `${h}時${m}分` : `${h}時`; };
 const day = d => { const x = at(d, '12:00'); return `${x.getMonth() + 1}月${x.getDate()}日 ${'日月火水木金土'[x.getDay()]}曜日`; };
 const hours = e => `${clock(e.start)}から${clock(e.end)}`;
-const over = () => at(S.ev.date, S.ev.end) < new Date();
 
 // ---- 描画 ----
 function tally() {
-  const r = S.rsvp, n = r ? r.n : 0;
-  return { go: S.guests.reduce((s, g) => s + g.n, 0) + (r?.a === 'go' ? n : 0), maybe: r?.a === 'maybe' ? n : 0, tea: r && r.a !== 'no' && r.tea ? n : 0 };
+  const { rsvp: r, guests } = E(), n = r ? r.n : 0;
+  return { go: guests.reduce((s, g) => s + g.n, 0) + (r?.a === 'go' ? n : 0), maybe: r?.a === 'maybe' ? n : 0, tea: r && r.a !== 'no' && r.tea ? n : 0 };
 }
 function lineText() {
-  const e = S.ev;
+  const e = E();
   return ['【夢拾い】つぎのご案内', `日時：${day(e.date)} ${hours(e)}`, `集合：${e.place}`, e.bring && `持ち物：${e.bring}`, e.after && `終わったら：${e.after}`, '', '申し込みなしでも大丈夫です。', '途中から来ても、途中で帰ってもかまいません。'].filter((x, i) => x || i === 5).join('\n');
 }
+const ANS = { go: '行くよ', maybe: 'たぶん', no: '休む' };
+function chips(id, list) {
+  $(id).hidden = !list.length;
+  $(id).replaceChildren(...list.map(e => {
+    const b = el('button', { type: 'button', 'aria-pressed': e.id === E().id }, day(e.date), el('small', {}, over(e) ? '終わりました' : e.rsvp ? ANS[e.rsvp.a] : `${clock(e.start)}から`));
+    b.dataset.e = e.id; b.onclick = () => { show(e.id); document.querySelector(`#${id} [data-e="${e.id}"]`)?.focus(); };
+    return b;
+  }));
+}
+function show(id) { cur = id; F.forEach(k => delete S.draft['e-' + k]); fill(); draw(); }
 function draw() {
-  const e = S.ev, r = S.rsvp, t = tally(), done = over();
+  const e = E(), r = e.rsvp, t = tally(), done = over(e), up = sorted().filter(x => !over(x));
+  chips('pick', up.length > 1 ? up : []); chips('hpick', S.evs);
+  $('hwhich').textContent = `${day(e.date)}の会${done ? '（終わりました）' : ''}`;
+  $('delev').hidden = S.evs.length < 2;
   $('when').replaceChildren(day(e.date), el('span', {}, hours(e)));
-  $('h-next').textContent = done ? '前回の夢拾い（終わりました）' : 'つぎの夢拾い';
+  $('h-next').textContent = done ? '前回の夢拾い（終わりました）' : e === up[0] ? 'つぎの夢拾い' : 'そのあとの夢拾い';
   $('facts').replaceChildren(...[['集合', e.place], ['持ち物', e.bring], ['終わったら', e.after]].filter(x => x[1]).map(([a, b]) => el('div', {}, el('dt', {}, a), el('dd', {}, b))));
   $('q').textContent = done ? '次の日にちは、決まりしだいここに出ます' : '来られそうですか？';
   document.querySelectorAll('.ans button').forEach(b => { b.hidden = done; b.setAttribute('aria-pressed', r?.a === b.dataset.a); });
@@ -86,7 +108,7 @@ function draw() {
   }));
 
   $('tally').replaceChildren(...[['行くよ', t.go], ['たぶん', t.maybe], ['お茶も', t.tea]].map(([a, b]) => el('div', {}, el('dt', {}, a), el('dd', {}, `${b}人`))));
-  $('guests').replaceChildren(...S.guests.map(g => el('li', {}, `${g.name}　${g.n}人`, del(`${g.name}の分`, () => { S.guests = S.guests.filter(x => x !== g); }, 'h-host'))));
+  $('guests').replaceChildren(...e.guests.map(g => el('li', {}, `${g.name}　${g.n}人`, del(`${g.name}の分`, () => { e.guests = e.guests.filter(x => x !== g); }, 'h-host'))));
   $('line').value = lineText();
   $('share').href = 'https://line.me/R/share?text=' + encodeURIComponent(lineText());
   document.documentElement.classList.toggle('big', S.big); $('big').setAttribute('aria-pressed', S.big);
@@ -104,14 +126,14 @@ const ART = {
 
 // ---- つぎ ----
 document.querySelectorAll('.ans button').forEach(b => b.onclick = () => {
-  const a = b.dataset.a, same = S.rsvp?.a === a;
-  S.rsvp = same ? null : { a, n: S.rsvp?.n || 1, tea: S.rsvp?.tea || false };
+  const a = b.dataset.a, same = E().rsvp?.a === a;
+  E().rsvp = same ? null : { a, n: E().rsvp?.n || 1, tea: E().rsvp?.tea || false };
   save(); draw();
   say(same ? '返事を取り消しました' : { go: '「行くよ」にしました。会えるのが楽しみです', maybe: '「たぶん」にしました。決まらなくても大丈夫です', no: 'またの機会に、ぜひ' }[a]);
 });
-const bump = k => { S.rsvp.n = Math.min(20, Math.max(1, S.rsvp.n + k)); save(); draw(); };
+const bump = k => { E().rsvp.n = Math.min(20, Math.max(1, E().rsvp.n + k)); save(); draw(); };
 $('minus').onclick = () => bump(-1); $('plus').onclick = () => bump(1);
-$('tea').onchange = e => { S.rsvp.tea = e.target.checked; save(); draw(); };
+$('tea').onchange = e => { E().rsvp.tea = e.target.checked; save(); draw(); };
 $('big').onclick = () => { S.big = !S.big; save(); draw(); };
 
 // ---- 夢カード ----
@@ -140,31 +162,36 @@ $('pf').onsubmit = async e => {
 // ---- 世話役 ----
 $('gf').onsubmit = e => {
   e.preventDefault(); const name = $('g-name').value.trim(), n = Math.floor(+$('g-n').value); if (!name || !(n > 0)) return;
-  S.guests.push({ id: uid(), name, n }); clear('gf'); save(); draw(); $('g-name').focus(); say(`${name}、${n}人を入れました`);
+  E().guests.push({ id: uid(), name, n }); clear('gf'); save(); draw(); $('g-name').focus(); say(`${name}、${n}人を入れました`);
 };
 $('copy').onclick = async () => {
   try { await navigator.clipboard.writeText(lineText()); say('コピーしました。LINEに貼り付けてください'); }
   catch { $('line').focus(); $('line').select(); say('文面を選びました。長押ししてコピーしてください'); }
 };
 const F = ['date', 'start', 'end', 'place', 'bring', 'after'];
-const fill = () => F.forEach(k => $('e-' + k).value = S.ev[k]);
+const fill = () => F.forEach(k => $('e-' + k).value = E()[k]);
 $('ef').onsubmit = e => {
   e.preventDefault(); const v = Object.fromEntries(F.map(k => [k, $('e-' + k).value.trim()]));
   if (v.end <= v.start) { $('e-end').focus(); return say('おわりの時間を、はじまりより後にしてください'); }
-  S.ev = v; F.forEach(k => delete S.draft['e-' + k]); save(); draw(); $('ebox').open = false; $('h-host').focus(); say('案内を直しました');
+  Object.assign(E(), v); delete E().auto; F.forEach(k => delete S.draft['e-' + k]); save(); draw(); $('ebox').open = false; $('h-host').focus(); say('案内を直しました');
 };
-$('newev').onclick = () => ask('次の回をつくります。今の回への返事と人数は消えます。よいですか？', () => {
-  const from = new Date(Math.max(Date.now(), +at(S.ev.date, S.ev.end)));
-  S.ev = { ...S.ev, date: secondSunday(from) }; delete S.ev.auto; S.rsvp = null; S.guests = [];
-  F.forEach(k => delete S.draft['e-' + k]); save(); fill(); draw(); $('ebox').open = true; $('e-date').focus(); say('次の回をつくりました。日にちを確かめてください');
+$('newev').onclick = () => {
+  const last = sorted()[S.evs.length - 1], { place, bring, after, start, end } = last;
+  const e = { id: uid(), date: secondSunday(new Date(Math.max(Date.now(), +at(last.date, last.end)))), start, end, place, bring, after, rsvp: null, guests: [] };
+  S.evs.push(e); show(e.id); save();
+  $('ebox').open = true; $('e-date').focus(); say(`${day(e.date)}の会を追加しました。前の会も残っています`);
+};
+$('delev').onclick = () => ask(`${day(E().date)}の会を、返事と人数もいっしょに消しますか？`, () => {
+  S.evs = S.evs.filter(x => x.id !== cur); show(nearest().id); save(); $('h-host').focus(); say('会を消しました。ほかの会は残っています');
 });
-$('reset').onclick = () => ask('書いたことや写真をすべて消して、見本の状態に戻しますか？', () => { const big = S.big; S = sample(); S.big = big; save(); document.querySelectorAll('form').forEach(f => f.reset()); fill(); draw(); $('h-host').focus(); say('見本の状態に戻しました'); });
+$('reset').onclick = () => ask('書いたことや写真をすべて消して、見本の状態に戻しますか？', () => { const big = S.big; S = sample(); S.big = big; cur = nearest().id; save(); document.querySelectorAll('form').forEach(f => f.reset()); fill(); draw(); $('h-host').focus(); say('見本の状態に戻しました'); });
 
 // ---- 書きかけを残す ----
 function clear(id) { $(id).querySelectorAll('[id]').forEach(i => delete S.draft[i.id]); $(id).reset(); }
 fill();
+if (S.draft.ev !== cur) F.forEach(k => delete S.draft['e-' + k]);
 for (const k in S.draft) if ($(k)) $(k).value = S.draft[k];
-document.addEventListener('input', e => { if (e.target.closest('form') && !/file|checkbox/.test(e.target.type)) { S.draft[e.target.id] = e.target.value; save(); } });
+document.addEventListener('input', e => { if (e.target.closest('form') && !/file|checkbox/.test(e.target.type)) { S.draft[e.target.id] = e.target.value; S.draft.ev = cur; save(); } });
 
 // ---- 画面の切りかえ ----
 const VIEWS = ['next', 'dream', 'album', 'host'];

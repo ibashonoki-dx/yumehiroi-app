@@ -11,7 +11,7 @@ HTML、CSS、JavaScriptだけで、ビルドは不要です。
 
 - 見本の内容：`app.js` の `sample()`
 - 色：`style.css` の先頭
-- 公開後に中身を直したら、`sw.js` の `V` の番号を上げる
+- 公開後に中身を直したら、`sw.js` の `V` と、`sw.js`・`index.html` にある `?v=` の番号を上げる
 - 手元で試す：`npx http-server . -c-1` を実行して `http://localhost:8080` を開く
 
 参加者の名前や写真など、本物の情報をこのリポジトリに入れないでください。だれでも見られます。

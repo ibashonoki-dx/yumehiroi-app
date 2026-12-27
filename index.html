@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="夢拾い">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
 <header class="top">
@@ -50,6 +50,7 @@
     <path fill="none" stroke="url(#arm)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" d="M222 172l40-50L426-22"/>
     <path fill="none" stroke="#d8432b" stroke-width="13" stroke-linecap="round" d="M222 172l12-15M306 214l10-15"/>
   </svg>
+  <div id="pick" class="pick" role="group" aria-label="日にちを選ぶ"></div>
   <div class="ticket">
     <h1 id="h-next" tabindex="-1">つぎの夢拾い</h1>
     <p id="when" class="when"></p>
@@ -112,7 +113,9 @@
 <section id="v-host" aria-labelledby="h-host" hidden>
   <h1 id="h-host" tabindex="-1">世話役のページ</h1>
   <p>案内づくりと人数の確認をする画面です。試作版では、だれでも開けます。</p>
-  <div class="tally"><h2>つぎの回の人数</h2><dl id="tally"></dl></div>
+  <div id="hpick" class="pick" role="group" aria-label="会を選ぶ"></div>
+  <button type="button" id="newev" class="wide">＋ 会を追加する</button>
+  <div class="tally"><h2 id="hwhich"></h2><dl id="tally"></dl></div>
   <h2>代わりに人数を入れる</h2>
   <p class="soft">電話や口伝えで返事をくれた人の分です。</p>
   <form id="gf" class="inline">
@@ -125,7 +128,7 @@
   <textarea id="line" readonly rows="9" aria-label="LINE用の案内文"></textarea>
   <div class="btns"><button type="button" id="copy">文面をコピー</button><a id="share" class="btn" target="_blank" rel="noopener">LINEで送る</a></div>
   <details id="ebox">
-    <summary>案内を直す</summary>
+    <summary>この会の案内を直す</summary>
     <form id="ef">
       <label for="e-date">日にち</label><input id="e-date" type="date" required>
       <div class="two"><div><label for="e-start">はじまり</label><input id="e-start" type="time" required></div><div><label for="e-end">おわり</label><input id="e-end" type="time" required></div></div>
@@ -135,7 +138,7 @@
       <button class="main">この内容にする</button>
     </form>
   </details>
-  <div class="btns"><button type="button" id="newev">次の回をつくる</button><button type="button" id="reset">見本に戻す</button></div>
+  <div class="btns"><button type="button" id="delev">この会を消す</button><button type="button" id="reset">見本に戻す</button></div>
 </section>
 </main>
 
@@ -148,6 +151,6 @@
 
 <p id="toast" role="status" aria-live="polite"></p>
 <dialog id="ask" aria-labelledby="ask-t"><p id="ask-t"></p><div class="btns"><button type="button" id="ask-no">やめる</button><button type="button" id="ask-yes" class="main">はい</button></div></dialog>
-<script src="app.js"></script>
+<script src="app.js?v=2"></script>
 </body>
 </html>
